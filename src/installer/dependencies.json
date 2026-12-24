@@ -1,0 +1,52 @@
+{
+  "files": [
+    {
+      "name": "innosetup.exe",
+      "url": "https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe",
+      "bytes": 10592232,
+      "sha256": "9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732"
+    },
+    {
+      "name": "libwdi-source.zip",
+      "url": "https://github.com/pbatard/libwdi/archive/refs/tags/v1.5.1.zip",
+      "bytes": 338305,
+      "sha256": "746547aaf927cae44c75512d763941805928427f4ba4df3dbb40c3f7f561821e",
+      "folder": "libwdi-1.5.1"
+    },
+    {
+      "name": "wdk-redist",
+      "url": "https://download.microsoft.com/download/0/5/F/05FD6919-6250-425B-86ED-9B095E54065A/wdfcoinstaller.msi",
+      "sha256": "29314207814ce9d5d73695f7e9239539cf37c79e750b9d5ea5a5ef5487a583d6"
+    },
+    {
+      "name": "libusb-source.zip",
+      "url": "https://codeload.github.com/libusb/libusb/zip/refs/tags/v1.0.30",
+      "folder": "libusb-1.0.30",
+      "sha256": "543a61dbc8878435c096aec6543d51ff73f6a80743621c66ecab2ba1eb66a974"
+    },
+    {
+      "name": "owl.zip",
+      "url": "https://codeload.github.com/jedbillyb/owl/zip/832d70f815c3d4a06a02117bf0fc5e868daa1ff0",
+      "folder": "owl-832d70f815c3d4a06a02117bf0fc5e868daa1ff0",
+      "sha256": "fab8d2f21874b630c16417f9bf778c4990e8d9811ec5ca1622e2bc166b07d8d8"
+    },
+    {
+      "name": "omdrop.zip",
+      "url": "https://codeload.github.com/t4t5/owly/zip/ca3de11584370325647b63f8d2ecf571bb10e9d2",
+      "folder": "owly-ca3de11584370325647b63f8d2ecf571bb10e9d2",
+      "sha256": "2c746409db4c91bc98b22d48e23f2d82e3969a965d429b06d9ab9dcff2ed860f"
+    },
+    {
+      "name": "radiotap.zip",
+      "url": "https://codeload.github.com/radiotap/radiotap-library/zip/94984dd829a605a2d7af55241145c159607f3b30",
+      "folder": "radiotap-library-94984dd829a605a2d7af55241145c159607f3b30",
+      "sha256": "c7f94f729f2830d40856540f9752540a24f850d6ad910bbb2836c95dae78fcac"
+    },
+    {
+      "name": "googletest.tar.gz",
+      "url": "https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.15.2",
+      "folder": "googletest-1.15.2",
+      "sha256": "7b42b4d6ed48810c5362c265a17faebe90dc2373c885e5216439d37927f02926"
+    }
+  ]
+}

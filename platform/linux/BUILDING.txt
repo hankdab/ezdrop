@@ -1,0 +1,37 @@
+ezdrop：Linux 可复用组件构建（不是完整 Linux 隔空投送安装包）
+
+源代码根目录执行：
+  bash scripts/Build-SharedLinux.sh native /path/to/build
+
+要求：准备好的 deps 源码、CMake >= 3.20、Ninja、GCC/G++（支持 C++20）、
+pkg-config、libusb-1.0 开发包。仅编译和运行模拟协议测试，不打开 USB 设备。
+原生构建脚本适用于各架构；最终产物的最低 glibc 版本取决于构建系统。
+要分发给统信/麒麟，应在所支持的最旧目标系统或配套 sysroot 内构建。
+
+ARM64 协议核心交叉验证：
+  bash scripts/Build-SharedLinux.sh aarch64 /path/to/build-arm64
+要求 aarch64-linux-gnu-gcc/g++；默认使用 qemu-aarch64 和
+/usr/aarch64-linux-gnu 运行测试。仿真通过不代表飞腾网卡、蓝牙实测通过。
+
+龙芯 3A6000（LoongArch64）：
+  bash scripts/Build-SharedLinux.sh loongarch64 /path/to/build-loongarch64
+要求 loongarch64-linux-gnu-gcc/g++ 和匹配的 sysroot。
+可通过 EZDROP_SYSROOT 指定 sysroot。没有仿真器时只构建共用库，
+不执行测试；可通过 EZDROP_EMULATOR 提供 CMake 列表形式的仿真器命令。
+建议在目标机器使用 native 构建入口完成测试。不是 MIPS64。
+
+Windows 验证环境中的容器构建镜像：
+  docker build -f platform/linux/Dockerfile.validation -t ezdrop-shared-validation:local platform/linux
+容器验证时将项目以只读形式挂载到 /src，将独立输出目录挂载到 /out。
+勿将主机 USB 或系统网络权限传给纯构建测试容器。
+
+已验证结果与未完成部分见 platform/support.json。
+当前 Linux 只包含协议/调度核心、地址推导、x86_64 网卡库与诊断工具。
+尚无完整 Linux 桌面应用、TAP/netlink、IPC 事件循环或 BlueZ 集成。
+radio_probe 在 Linux 上会拒绝接管仍绑定内核驱动的 Wi-Fi 接口；它不是安装程序。
+
+共用 Python 文件传输组件：
+  python3 -m venv /path/to/venv
+  /path/to/venv/bin/pip install -r src/airdrop/requirements.txt
+使用项目固定的依赖版本；不要通过静默降级依赖来适配旧发行版。
+协议单测不代表已经能通过实际无线接口与 iPhone 传输。

@@ -1,0 +1,22 @@
+ezdrop 0.5.2 — license map
+
+This is a modified distribution based on gsl0001/windows-airdrop
+(PulseIt, snapshot 2b336953460820e3880bb83cef8bd4acc15cf584).
+Modifications through 2026-12-24 include RTL8821CU support, Windows setup,
+a Chinese desktop UI, the discovery scheduler and regression tests.
+
+Except where an upstream notice, file header or exception below applies,
+project source is licensed under the GNU General Public License, version 3
+or (at your option) any later version. See src/COPYING for the full text.
+
+Retain the upstream exceptions in src/LICENSE and src/THIRD_PARTY_NOTICES.md.
+The OpenIPC/devourer adapter process, RTL8821C patches and radio sources
+derived from that work are separate GPL-2.0-only work. See
+src/licenses/GPL-2.0.txt. Its IPC boundary does not link it to OWL.
+The original shared IPC headers retain the terms in src/licenses/MIT.txt.
+Media capability metadata retains src/airdrop/THIRD_PARTY_NOTICES.md.
+
+Third-party libraries, firmware, driver packages, redistributables and
+SDKs keep their own terms. This source repository does not grant rights
+to redistribute those binaries. Review licensing, corresponding source,
+relinking requirements and signing before distributing an installer.

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>ezdrop</AssemblyName>
+    <RootNamespace>Ezdrop</RootNamespace>
+    <Product>ezdrop</Product>
+    <Title>ezdrop</Title>
+    <Version>0.5.2</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\assets\artwork\Plane.png" LogicalName="ezdrop.Plane" />
+    <EmbeddedResource Include="..\assets\sounds\success.wav" LogicalName="ezdrop.Success" />
+    <EmbeddedResource Include="..\assets\sounds\failure.wav" LogicalName="ezdrop.Failure" />
+  </ItemGroup>
+</Project>

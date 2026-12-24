@@ -1,0 +1,46 @@
+--- a/src/jaguar2/HalJaguar2.cpp
++++ b/src/jaguar2/HalJaguar2.cpp
+@@ -1976,12 +1976,38 @@
+  * antenna switch on 0xcb4[29:28] driven by rfe_module_type — NOT the 8822B
+  * 0xcbc[9:8]). */
+ void HalJaguar2::coex_wlan_only_8821c(bool is_5g) {
+-  /* hw_config: GNT owner -> WL, gnt_wl=1/gnt_bt=0. */
++  /* On 5 GHz use the vendor PHASE_5G grant policy: WLAN forced high,
++   * Bluetooth controlled by PTA. The USB combo's Bluetooth interface is
++   * used for AirDrop wake-up; forcing GNT_BT low can suppress its TX.
++   * Keep the existing WLAN-only policy for 2.4 GHz (no PTA scheduler here). */
++  auto wait_coex = [&] {
++    for (unsigned i = 0; i < 10; ++i) {
++      if (_device.rtw_read8(0x1703) & (1u << 5)) return;
++      std::this_thread::sleep_for(std::chrono::milliseconds(10));
++    }
++    throw std::runtime_error("RTL8821C: coexistence register not ready");
++  };
++  const uint32_t grants = is_5g ? 0x3300u : 0x7700u;
++  const uint32_t table = is_5g ? 0x55555555u : 0xaaaaaaaau;
+   _device.phy_set_bb_reg(0x0070, 0x04000000, 0x1);
+-  _device.phy_set_bb_reg(0x1704, 0xffffffff, 0x7700);
+-  _device.phy_set_bb_reg(0x1700, 0xffffffff, 0xc00f0038);
+-  _device.phy_set_bb_reg(0x06c0, 0xffffffff, 0xaaaaaaaa);
+-  _device.phy_set_bb_reg(0x06c4, 0xffffffff, 0xaaaaaaaa);
++  wait_coex();
++  _device.rtw_write32(0x1704, grants);
++  _device.rtw_write32(0x1700, 0xc00f0038);
++  _device.phy_set_bb_reg(0x06c0, 0xffffffff, table);
++  _device.phy_set_bb_reg(0x06c4, 0xffffffff, table);
++  if (is_5g) {
++    /* Vendor coex table 0, non-concurrent RX mode. */
++    _device.rtw_write32(0x06c8, 0x00ffffff);
++    _device.rtw_write8(0x06cc, 0x13);
++  }
++  wait_coex();
++  _device.rtw_write32(0x1700, 0x800f0038);
++  const uint32_t actual = _device.rtw_read32(0x1708);
++  if ((actual & 0xff00u) != grants || _device.rtw_read32(0x06c0) != table ||
++      _device.rtw_read32(0x06c4) != table)
++    throw std::runtime_error("RTL8821C: coexistence register readback mismatch");
++  _logger->warn("Jaguar2/8821C: coex verified is_5g={} grants={:04x} table={:08x}",
++                is_5g, actual, table);
+ 
+   /* switch_antenna: rfe_module_type = efuse RFE & 0x1f decides the ext-ant
+    * switch existence + polarity. */

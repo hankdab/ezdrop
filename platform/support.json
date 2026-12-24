@@ -1,0 +1,45 @@
+{
+  "product": "ezdrop",
+  "updated": "2026-12-24",
+  "scope": "Reusable components first; this is not a full operating-system certification list.",
+  "platforms": [
+    {
+      "os": "Windows 11", "arch": "x86_64",
+      "status": "existing-native-transfer-verified; new UI regression-tested",
+      "evidence": "2026-11-26 bidirectional transfer confirmed; 2026-12-24 ezdrop 0.5.2 passed 128 offline protocol tests, 2 radio tests and desktop self-tests"
+    },
+    {
+      "os": "Windows 10", "arch": "x86_64",
+      "status": "shared-windows-build; target-machine-validation-pending",
+      "minimum_ble_build_target": 19041,
+      "note": "Exact Windows edition/runtime support and BLE peripheral capability must be checked; not all Windows 10 installations are verified."
+    },
+    {
+      "os": "UOS / Kylin Linux", "arch": "x86_64",
+      "processors_requested": ["Intel Core i3-12100 and newer", "AMD Ryzen 5 5600 and newer"],
+      "status": "shared-core-and-radio-library-built; no-complete-linux-app",
+      "evidence": "Debian 12 container: 113 protocol tests, 2 radio tests, 46 Python tests passed",
+      "note": "Generic x86_64 compilation; no -march=native requirement. UOS/Kylin runtime ABI and hardware remain untested."
+    },
+    {
+      "os": "UOS / Kylin Linux", "arch": "aarch64",
+      "processors_requested": ["Phytium FT-2000"],
+      "status": "protocol-core-cross-built-and-emulated; target-radio-and-os-pending",
+      "evidence": "GCC 12 AArch64 cross-build; 113 protocol tests passed using qemu-aarch64 with Debian sysroot",
+      "note": "No physical FT-2000, BlueZ or USB transfer validation."
+    },
+    {
+      "os": "UOS / Kylin Linux", "arch": "loongarch64",
+      "processors_requested": ["Loongson 3A6000"],
+      "status": "build-entry-prepared; compiler-and-target-validation-pending",
+      "note": "LoongArch64 is not MIPS64. Use a matching target toolchain/sysroot or build natively. No successful LoongArch build is claimed."
+    },
+    {"os": "Windows 7", "status": "unsupported"}
+  ],
+  "remaining_linux_backends": ["TAP and netlink", "radio IPC and native event loop", "BlueZ advertising", "desktop UI and packaging", "device ownership and kernel-driver restoration"],
+  "discovery_contract": "Look for recipients in one bounded foreground scan after file selection or explicit refresh. Cancel lookup when hidden and disarm it on send. Background receipt requires explicit acceptance.",
+  "references": [
+    "https://learn.microsoft.com/en-us/dotnet/core/install/windows",
+    "https://learn.microsoft.com/en-us/uwp/api/windows.devices.bluetooth.advertisement.bluetoothleadvertisementpublisher"
+  ]
+}

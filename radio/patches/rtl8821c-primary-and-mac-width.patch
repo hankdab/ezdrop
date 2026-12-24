@@ -1,0 +1,82 @@
+--- a/src/jaguar2/HalJaguar2.cpp
++++ b/src/jaguar2/HalJaguar2.cpp
+@@ -1765,6 +1765,21 @@
+  * routed by switch_rf_set (BTG/WLG). Covers 2.4G and 5G at 20/40/80 MHz. */
+ void HalJaguar2::set_channel_bw_8821c(uint8_t channel, uint8_t bw,
+                                       uint8_t rfe_raw, uint8_t primary_ch_idx) {
++  /* Public API uses positions from low to high; BB/MAC use Realtek's
++   * SC_20 codes (upper=1, lower=2, upmost=3, lowest=4). Keep the
++   * original position for central_ch(), just as the TX descriptor does. */
++  uint8_t sc20 = 0, sc40 = 0;
++  if (bw == 2) {
++    constexpr uint8_t codes[] = {0, 4, 2, 1, 3};
++    if (primary_ch_idx < 1 || primary_ch_idx > 4)
++      throw std::runtime_error("RTL8821C: invalid 80 MHz primary position");
++    sc20 = codes[primary_ch_idx];
++    sc40 = (sc20 == 1 || sc20 == 3) ? 9 : 10;
++  } else if (bw == 1) {
++    if (primary_ch_idx < 1 || primary_ch_idx > 2)
++      throw std::runtime_error("RTL8821C: invalid 40 MHz primary position");
++    sc20 = primary_ch_idx == 1 ? 2 : 1;
++  }
+   const uint8_t cch = central_ch(channel, bw, primary_ch_idx);
+   const bool g2 = cch <= 14;
+   /* rfe_type_expand -> BTG (else WLG) per config_phydm_parameter_init_8821c. */
+@@ -1839,10 +1854,10 @@
+   /* --- config_phydm_switch_bandwidth_8821c --- */
+   rf18 = rf_read(0, 0x18);
+   if (bw == 1) { /* 40 MHz */
+-    _device.phy_set_bb_reg(0x0a00, (1u << 4), primary_ch_idx == 1 ? 1 : 0);
++    _device.phy_set_bb_reg(0x0a00, (1u << 4), sc20 == 1 ? 1 : 0);
+     uint32_t v8ac = _device.rtw_read32(0x08ac);
+     v8ac &= 0xff3ff300;
+-    v8ac |= (static_cast<uint32_t>((primary_ch_idx & 0xf) << 2) | 0x20020000u |
++    v8ac |= (static_cast<uint32_t>(sc20 << 2) | 0x20020000u |
+              0x1u);
+     _device.phy_set_bb_reg(0x08ac, 0xffffffff, v8ac);
+     _device.phy_set_bb_reg(0x08c4, (1u << 30), 0x1);
+@@ -1851,7 +1866,7 @@
+   } else if (bw == 2) { /* 80 MHz */
+     uint32_t v8ac = _device.rtw_read32(0x08ac);
+     v8ac &= 0xfcffcf00;
+-    v8ac |= (static_cast<uint32_t>((primary_ch_idx & 0xf) << 2) | 0x40040000u |
++    v8ac |= (static_cast<uint32_t>(sc20 << 2) | 0x40040000u |
+              0x2u);
+     _device.phy_set_bb_reg(0x08ac, 0xffffffff, v8ac);
+     _device.phy_set_bb_reg(0x08c4, (1u << 30), 0x1);
+@@ -1887,6 +1902,15 @@
+   }
+   rf_write(0, 0x18, rf18);
+ 
++  /* Match BB width and primary with MAC response frames (ACK/BlockAck).
++   * See rtw88/mac.c:rtw_set_channel_mac. Preserve unrelated MAC bits. */
++  const uint8_t data_sc = static_cast<uint8_t>(sc20 | (sc40 << 4));
++  const uint32_t mac_bw = bw == 2 ? (1u << 8) : bw == 1 ? (1u << 7) : 0;
++  _device.rtw_write8(0x0483, data_sc); /* REG_DATA_SC */
++  uint32_t mac_ctl = _device.rtw_read32(0x0668); /* REG_WMAC_TRXPTCL_CTL */
++  mac_ctl = (mac_ctl & ~((1u << 7) | (1u << 8))) | mac_bw;
++  _device.rtw_write32(0x0668, mac_ctl);
++
+   /* phydm_rxdfirpar_by_bw_8821c: the RX digital filter must match the bandwidth
+    * or the OFDM demod never completes a PSDU (energy detected, nothing reaches
+    * the MAC RX FIFO) — the 8821C "first RX" piece. 1T1R: path A regs only
+@@ -1906,8 +1930,17 @@
+    * 8822B path). */
+   if (nb)
+     bb_reset();
+-  _logger->info("Jaguar2/8821C: channel set ch={} bw={} cch={} {} (rf18={:05x})",
+-                channel, (int)bw, cch, btg ? "BTG" : "WLG", rf18);
++  const uint32_t bb_actual = _device.rtw_read32(0x08ac);
++  const uint8_t sc_actual = _device.rtw_read8(0x0483);
++  const uint32_t mac_actual = _device.rtw_read32(0x0668);
++  const uint32_t bb_expected = (static_cast<uint32_t>(sc20) << 2) |
++                                (bw == 1 ? 1u : bw == 2 ? 2u : 0u);
++  if ((bb_actual & 0x3fu) != bb_expected || sc_actual != data_sc ||
++      (mac_actual & ((1u << 7) | (1u << 8))) != mac_bw)
++    throw std::runtime_error("RTL8821C: channel width/primary register readback mismatch");
++  _logger->info("Jaguar2/8821C: channel set ch={} bw={} cch={} {} (rf18={:05x}, sc20={}, data_sc={:02x}, bb8ac={:08x}, mac668={:08x})",
++                channel, (int)bw, cch, btg ? "BTG" : "WLG", rf18,
++                sc20, sc_actual, bb_actual, mac_actual);
+ }
+ 
+ /* ex_hal8822b_wifi_only_hw_config + hal8822b_wifi_only_switch_antenna: grant the
