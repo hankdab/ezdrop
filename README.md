@@ -1,6 +1,6 @@
 # ezdrop
 
-让 Windows 电脑与附近的 iPhone 使用系统自带的「隔空投送」互传文件。iPhone 端无需额外安装应用。当前版本 **0.5.2**，中文界面，面向指定 USB 网卡的开发预览。
+让 Windows 电脑与附近的 iPhone 使用系统自带的「隔空投送」互传文件。iPhone 端无需额外安装应用。当前版本 **0.5.3**，中文界面，面向指定 USB 网卡的开发预览。
 
 ## 使用前
 
@@ -27,7 +27,7 @@
 
 ## 实现和验证
 
-桌面端使用 .NET 10 WinForms，使用独立的 OpenIPC/devourer 进程驱动 RTL8821CU，OWL 调度与 TAP 负责 AWDL，Python 负责设备确认、请求和流式收发。0.5.2 修复了电脑长时间收进托盘后，旧的服务公告阻塞连接响应的问题。
+桌面端使用 .NET 10 WinForms，使用独立的 OpenIPC/devourer 进程驱动 RTL8821CU，OWL 调度与 TAP 负责 AWDL，Python 负责设备确认、请求和流式收发。0.5.2 修复了电脑长时间收进托盘后，旧的服务公告阻塞连接响应的问题。0.5.3 修复了使用 Windows 系统最小化后，首次点击托盘未能恢复窗口的问题。
 
 - [发现故障、回归场景与验证边界](docs/discovery.md)
 - [界面审查](docs/ui-review.md)

@@ -49,7 +49,7 @@ dotnet build/bundle/ezdrop.dll --render --demo --dark
 ```powershell
 $env:EZDROP_ISCC = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
 .\deps\airdrop-venv\Scripts\python.exe -B .\installer\build-assistant.py
-Get-FileHash .\dist\ezdrop-setup-0.5.2-Windows-x64.exe -Algorithm SHA256
+Get-FileHash .\dist\ezdrop-setup-0.5.3-Windows-x64.exe -Algorithm SHA256
 ```
 
 也可把 Inno Setup 编译器放到 `build/inno-compiler`。打包时校验无线进程和 TAP 输入，只采集 Git 跟踪且符合清单的项目源码，额外附带经核验的重建依赖。新增源码需要先检查并纳入 Git，再重新构建。生成的安装包没有代码签名，安装时可取消网卡配置、桌面快捷方式和右键菜单。

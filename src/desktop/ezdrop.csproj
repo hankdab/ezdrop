@@ -10,7 +10,7 @@
     <RootNamespace>Ezdrop</RootNamespace>
     <Product>ezdrop</Product>
     <Title>ezdrop</Title>
-    <Version>0.5.2</Version>
+    <Version>0.5.3</Version>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\assets\artwork\Plane.png" LogicalName="ezdrop.Plane" />

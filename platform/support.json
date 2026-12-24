@@ -6,7 +6,7 @@
     {
       "os": "Windows 11", "arch": "x86_64",
       "status": "existing-native-transfer-verified; new UI regression-tested",
-      "evidence": "2026-11-26 bidirectional transfer confirmed; 2026-12-24 ezdrop 0.5.2 passed 128 offline protocol tests, 2 radio tests and desktop self-tests"
+      "evidence": "2026-11-26 bidirectional transfer confirmed; 2026-12-24 ezdrop 0.5.3 passed 128 offline protocol tests, 2 radio tests and desktop self-tests"
     },
     {
       "os": "Windows 10", "arch": "x86_64",

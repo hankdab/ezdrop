@@ -4,8 +4,8 @@
 [Setup]
 AppId={{FC211354-5FD0-4C8F-8C6D-9DC2F79B39BA}
 AppName=ezdrop
-AppVersion=0.5.2
-AppVerName=ezdrop 0.5.2
+AppVersion=0.5.3
+AppVerName=ezdrop 0.5.3
 DefaultDirName={autopf}\ezdrop
 DefaultGroupName=ezdrop
 DisableDirPage=yes
@@ -23,12 +23,12 @@ AppMutex=Local\ezdrop.Desktop
 CloseApplications=no
 ChangesAssociations=yes
 OutputDir=..\dist
-OutputBaseFilename=ezdrop-setup-0.5.2-Windows-x64
+OutputBaseFilename=ezdrop-setup-0.5.3-Windows-x64
 WizardStyle=modern
 Compression=lzma2/normal
 SolidCompression=yes
 VersionInfoDescription=ezdrop 离线安装助手
-VersionInfoVersion=0.5.2.0
+VersionInfoVersion=0.5.3.0
 
 [Messages]
 SetupWindowTitle=%1 安装助手

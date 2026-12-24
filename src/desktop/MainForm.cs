@@ -62,7 +62,7 @@ sealed class MainForm : Form
     bool discoveryRequested;
     DeviceRow? sendingRow;
     internal SelectedFile[] Files { get; private set; } = [];
-    bool busy, closing, closed, startupFailed;
+    bool busy, closing, closed, startupFailed, restoring;
     readonly bool demo;
 
     public MainForm(bool preview = false)
@@ -362,7 +362,7 @@ sealed class MainForm : Form
         };
         VisibleChanged += (_, _) => UpdateDiscovery();
         Resize += (_, _) => {
-            if (WindowState == FormWindowState.Minimized && Visible && !closing) HideToTray();
+            if (WindowState == FormWindowState.Minimized && Visible && !closing && !restoring) HideToTray();
             else UpdateDiscovery();
         };
         FormClosed += (_, _) => { clipboard?.Dispose(); tips.Dispose(); searchClock.Dispose(); usbTimer.Dispose(); foregroundDiscovery.Dispose(); tray.Dispose(); trayMenu.Dispose(); flashTimer.Dispose(); stallTimer.Dispose(); activityWindow.Dispose(); };
@@ -700,13 +700,18 @@ sealed class MainForm : Form
         if (!demo) tray.Visible = true;
         if (activityWindow.Visible) activityWindow.Hide();
         Hide();
-        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
     }
     internal void RestoreWindow()
     {
-        if (closing || IsDisposed) return;
-        WindowState = FormWindowState.Normal;
-        Show(); Activate();
+        if (closing || restoring || IsDisposed) return;
+        restoring = true;
+        try {
+            // While hidden, changing WindowState only updates the managed state.
+            // Show first so WinForms also restores the native minimized window.
+            Show();
+            WindowState = FormWindowState.Normal;
+            Activate();
+        } finally { restoring = false; }
     }
     void PreviewNotification()
     {

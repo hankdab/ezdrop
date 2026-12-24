@@ -9,6 +9,12 @@ static class Program
     [DllImport("user32.dll")]
     static extern nint GetForegroundWindow();
 
+    [DllImport("user32.dll")]
+    static extern bool ShowWindow(nint handle, int command);
+
+    [DllImport("user32.dll")]
+    static extern bool IsIconic(nint handle);
+
     [STAThread]
     static int Main(string[] args)
     {
@@ -89,6 +95,19 @@ static class Program
                             if (form.Visible || form.IsDisposed) throw new InvalidOperationException("Tray action failed.");
                             form.RestoreWindow();
                             if (!form.Visible || !view.Visible) throw new InvalidOperationException("Transfer state lost on restore.");
+                        }
+                        // The shell can minimize our HWND without clicking either custom button.
+                        // A hidden WinForms window may still have the native WS_MINIMIZE flag.
+                        for (int i = 0; i < 2; i++) {
+                            ShowWindow(form.Handle, 6 /* SW_MINIMIZE */);
+                            await Task.Yield();
+                            if (form.Visible || form.IsDisposed) throw new InvalidOperationException("Shell minimize did not enter the tray.");
+                            form.RestoreWindow();
+                            await Task.Yield();
+                            if (!form.Visible || IsIconic(form.Handle) || form.WindowState != FormWindowState.Normal ||
+                                !Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(form.Bounds)) ||
+                                !view.Visible || !view.ClientRectangle.Contains(view.Cancel.Bounds))
+                                throw new InvalidOperationException("First tray activation did not restore a usable transfer window.");
                         }
                         foreach (var (dialog, name) in new (Form, string)[] {
                             (new ReceiveCard(new Ask("demo", "小林的 iPhone", ["旅行照片.HEIC", "海边.HEIC"], 3_400_000) { Kind = "phone" }, _ => {}), "preview-consent.png"),
